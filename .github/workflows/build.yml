@@ -11,7 +11,11 @@ permissions:
 jobs:
   build:
     name: Build on Java ${{ matrix.java }}
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ github.event_name == 'push' && github.actor == 'BF-GO' &&
+          vars.FI_HOME_CI == 'enabled' &&
+          fromJSON('["self-hosted","linux","x64","fi-home-01"]') ||
+          'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -44,7 +48,11 @@ jobs:
     name: Publish GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: >-
+      ${{ github.event_name == 'push' && github.actor == 'BF-GO' &&
+          vars.FI_HOME_CI == 'enabled' &&
+          fromJSON('["self-hosted","linux","x64","fi-home-01"]') ||
+          'ubuntu-latest' }}
     permissions:
       contents: write
 
